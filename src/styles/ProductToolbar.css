@@ -1,0 +1,17 @@
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 34px 0 18px;
+  font-size: 11px;
+}
+.toolbar__sort { position: relative; display: inline-flex; align-items: center; gap: 6px; }
+.toolbar__sort select {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  font: inherit;
+  padding-right: 18px;
+  cursor: pointer;
+}
+.toolbar__sort svg { position: absolute; right: 0; pointer-events: none; }

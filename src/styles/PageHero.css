@@ -1,0 +1,43 @@
+.hero {
+  position: relative;
+  overflow: hidden;
+  background: #f4f4f3;
+  padding: 90px 0 0;
+}
+.hero__wash { position: absolute; pointer-events: none; filter: blur(30px); }
+.hero__wash--grey {
+  inset: 0;
+  background:
+    radial-gradient(ellipse 40% 60% at 18% 30%, rgba(160,160,160,0.45), transparent 70%),
+    radial-gradient(ellipse 35% 40% at 40% 60%, rgba(255,255,255,0.9), transparent 70%);
+}
+.hero__wash--peach {
+  top: -40px; right: -60px; width: 340px; height: 220px;
+  background: radial-gradient(ellipse at center, rgba(235,185,165,0.8), transparent 70%);
+}
+.hero__brand {
+  position: relative;
+  margin-bottom: 36px;
+}
+.hero__brand-image {
+  display: block;
+  width: 100%;
+  height: clamp(150px, 22vw, 250px);
+  object-fit: cover;
+  object-position: center 49%;
+  border-radius: 2px;
+}
+.hero__inner { position: relative; }
+.hero__title {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(36px, 5vw, 48px);
+  letter-spacing: 0.01em;
+  margin-bottom: 28px;
+}
+
+@media (max-width: 640px) {
+  .hero { padding-top: 24px; }
+  .hero__brand { margin-bottom: 28px; }
+  .hero__brand-image { height: 150px; }
+}

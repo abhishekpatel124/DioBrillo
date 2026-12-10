@@ -1,0 +1,15 @@
+.tabs {
+  display: flex;
+  gap: 28px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tabs__item {
+  padding: 0 0 12px;
+  font-size: 11px;
+  white-space: nowrap;
+  border-bottom: 1.5px solid transparent;
+}
+.tabs__item:hover { border-bottom-color: var(--muted); }
+.tabs__item.is-active { border-bottom-color: var(--ink); font-weight: 500; }
