@@ -2,6 +2,7 @@ import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { extname, resolve, sep } from "node:path";
 import { createAdminAuthMiddleware } from "./adminAuth.js";
+import { createAccountApi } from "./accountApi.js";
 
 const distDirectory = resolve(process.cwd(), "dist");
 const contentTypes = {
@@ -86,9 +87,15 @@ async function serveFile(request, response) {
 await loadLocalCredentials();
 
 const authMiddleware = createAdminAuthMiddleware(process.env);
+const accountApi = createAccountApi(process.env);
 const server = createServer((request, response) => {
   if ((request.url || "").startsWith("/api/auth/")) {
     authMiddleware(request, response, () => sendNotFound(response));
+    return;
+  }
+
+  if ((request.url || "").startsWith("/api/account/") || (request.url || "").startsWith("/api/orders")) {
+    void accountApi(request, response);
     return;
   }
 

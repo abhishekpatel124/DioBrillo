@@ -7,8 +7,16 @@ import ProductToolbar from "./components/ProductToolbar.jsx";
 import ProductGrid from "./components/ProductGrid.jsx";
 import ProductCarousel from "./components/ProductCarousel.jsx";
 import Admin from "../Admin.jsx";
-import { sectionCategories } from "./data/products.js";
+import { products, sectionCategories } from "./data/products.js";
 import { deleteAdminProduct, getAdminProducts, saveAdminProduct } from "./data/adminProducts.js";
+import {
+  getCurrentUser,
+  getOrders,
+  placeOrder as saveOrder,
+  registerAccount,
+  signIn,
+  signOut,
+} from "./data/account.js";
 
 const sorters = {
   featured: () => 0,
@@ -44,6 +52,17 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState("");
   const [customProducts, setCustomProducts] = useState([]);
   const [catalogError, setCatalogError] = useState("");
+  const [currentUser, setCurrentUser] = useState(null);
+  const [accountMode, setAccountMode] = useState("sign-in");
+  const [accountName, setAccountName] = useState("");
+  const [accountEmail, setAccountEmail] = useState("");
+  const [accountPassword, setAccountPassword] = useState("");
+  const [accountError, setAccountError] = useState("");
+  const [accountBusy, setAccountBusy] = useState(false);
+  const [orders, setOrders] = useState([]);
+  const [ordersError, setOrdersError] = useState("");
+  const [pendingCheckout, setPendingCheckout] = useState(false);
+  const [orderBusy, setOrderBusy] = useState(false);
 
   const bagCount = cart.reduce((count, item) => count + item.quantity, 0);
   const subtotal = cart.reduce((total, item) => total + item.product.price * item.quantity, 0);
@@ -109,7 +128,38 @@ export default function App() {
     };
   }, []);
 
-  const catalogProducts = customProducts;
+  useEffect(() => {
+    let active = true;
+    getCurrentUser()
+      .then(({ user }) => {
+        if (active) setCurrentUser(user);
+      })
+      .catch(() => {
+        if (active) setCurrentUser(null);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (panel?.type !== "account" || !currentUser) return undefined;
+    let active = true;
+    setOrdersError("");
+    getOrders()
+      .then(({ orders: savedOrders }) => {
+        if (active) setOrders(savedOrders);
+      })
+      .catch((error) => {
+        if (active) setOrdersError(error.message);
+      });
+    return () => {
+      active = false;
+    };
+  }, [panel?.type, currentUser]);
+
+  const catalogProducts = useMemo(() => [...products, ...customProducts], [customProducts]);
 
   const visible = useMemo(() => {
     let sectionProducts =
@@ -154,6 +204,71 @@ export default function App() {
     }
     setActiveSection(section);
     setCategory("all");
+  };
+
+  const handleAccountSubmit = async (event) => {
+    event.preventDefault();
+    setAccountError("");
+    setAccountBusy(true);
+    try {
+      const result = accountMode === "register"
+        ? await registerAccount(accountName, accountEmail, accountPassword)
+        : await signIn(accountEmail, accountPassword);
+      setCurrentUser(result.user);
+      setAccountPassword("");
+      setAccountName("");
+      if (pendingCheckout) {
+        setPendingCheckout(false);
+        setPanel({ type: "checkout", subtotal, deliveryCharge, grandTotal });
+      }
+    } catch (error) {
+      setAccountError(error.message);
+    } finally {
+      setAccountBusy(false);
+    }
+  };
+
+  const handleSignOut = async () => {
+    setAccountError("");
+    setAccountBusy(true);
+    try {
+      await signOut();
+      setCurrentUser(null);
+      setOrders([]);
+      setAccountPassword("");
+      setAccountMode("sign-in");
+    } catch (error) {
+      setAccountError(error.message);
+    } finally {
+      setAccountBusy(false);
+    }
+  };
+
+  const handlePlaceOrder = async () => {
+    if (!currentUser) {
+      setPendingCheckout(true);
+      setAccountMode("sign-in");
+      setAccountError("");
+      setPanel({ type: "account" });
+      return;
+    }
+    setOrderBusy(true);
+    setAccountError("");
+    try {
+      const result = await saveOrder(cart.map(({ product, quantity }) => ({
+        productId: product.id,
+        name: product.name,
+        price: product.price,
+        quantity,
+      })));
+      setOrders((current) => [result.order, ...current]);
+      setCart([]);
+      setPanel({ type: "order-confirmed", order: result.order });
+    } catch (error) {
+      setAccountError(error.message);
+    } finally {
+      setOrderBusy(false);
+    }
   };
 
   const title =
@@ -212,6 +327,7 @@ export default function App() {
         onSearch={() => setPanel({ type: "search" })}
         onAccount={() => setPanel({ type: "account" })}
         onBag={() => setPanel({ type: "bag" })}
+        onAdmin={() => handleSectionChange("Admin", sectionPaths.Admin)}
       />
       <main>
         <PageHero title={title}>
@@ -279,8 +395,81 @@ export default function App() {
             {panel.type === "account" && (
               <>
                 <h2>My account</h2>
-                <p>Sign in to view orders and manage your preferences.</p>
-                <button className="panel__action">Sign in</button>
+                {currentUser ? (
+                  <>
+                    <p className="account__welcome">Signed in as <strong>{currentUser.name}</strong><br />{currentUser.email}</p>
+                    <div className="orders">
+                      <h3>Your orders</h3>
+                      {ordersError && <p className="account__error" role="alert">{ordersError}</p>}
+                      {orders.length === 0 ? (
+                        <p>Your placed orders will appear here.</p>
+                      ) : (
+                        <div className="orders__list">
+                          {orders.map((order) => (
+                            <article className="orders__item" key={order.id}>
+                              <div className="orders__heading">
+                                <strong>Order {order.id.slice(0, 8).toUpperCase()}</strong>
+                                <span>₹{order.total.toLocaleString("en-IN")}</span>
+                              </div>
+                              <small>{new Date(order.createdAt).toLocaleDateString("en-IN")}</small>
+                              <ul>
+                                {order.items.map((item, index) => (
+                                  <li key={`${order.id}-${index}`}>{item.name} × {item.quantity}</li>
+                                ))}
+                              </ul>
+                            </article>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                    {accountError && <p className="account__error" role="alert">{accountError}</p>}
+                    <button className="panel__action" disabled={accountBusy} onClick={handleSignOut}>
+                      {accountBusy ? "Signing out…" : "Sign out"}
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <p>Browse and add products as a guest. Sign in or create an account to place and review your orders.</p>
+                    <form className="account-form" onSubmit={handleAccountSubmit}>
+                      {accountMode === "register" && (
+                        <label>
+                          Name
+                          <input autoComplete="name" value={accountName} onChange={(event) => setAccountName(event.target.value)} maxLength={80} required />
+                        </label>
+                      )}
+                      <label>
+                        Email
+                        <input type="email" autoComplete="email" value={accountEmail} onChange={(event) => setAccountEmail(event.target.value)} required />
+                      </label>
+                      <label>
+                        Password
+                        <input
+                          type="password"
+                          autoComplete={accountMode === "register" ? "new-password" : "current-password"}
+                          minLength={accountMode === "register" ? 10 : undefined}
+                          value={accountPassword}
+                          onChange={(event) => setAccountPassword(event.target.value)}
+                          required
+                        />
+                        {accountMode === "register" && <small>Use at least 10 characters.</small>}
+                      </label>
+                      {accountError && <p className="account__error" role="alert">{accountError}</p>}
+                      <button className="panel__action" type="submit" disabled={accountBusy}>
+                        {accountBusy ? "Please wait…" : accountMode === "register" ? "Create account" : "Sign in"}
+                      </button>
+                    </form>
+                    <button
+                      className="account__switch"
+                      type="button"
+                      onClick={() => {
+                        setAccountMode(accountMode === "register" ? "sign-in" : "register");
+                        setAccountError("");
+                      }}
+                    >
+                      {accountMode === "register" ? "Already have an account? Sign in" : "New here? Create an account"}
+                    </button>
+                  </>
+                )}
               </>
             )}
             {panel.type === "product" && (
@@ -308,20 +497,21 @@ export default function App() {
                 </div>
                 <button
                   className="panel__action cart__checkout"
-                  onClick={() => {
-                    setCart([]);
-                    setPanel({ type: "order-confirmed" });
-                  }}
+                  disabled={orderBusy}
+                  onClick={handlePlaceOrder}
                 >
-                  Place order
+                  {orderBusy ? "Placing order…" : "Place order"}
                 </button>
+                {accountError && <p className="account__error" role="alert">{accountError}</p>}
               </>
             )}
             {panel.type === "order-confirmed" && (
               <>
                 <h2>Order confirmed</h2>
-                <p>Thank you. Your Diosbrillo order has been placed.</p>
-                <button className="panel__action" onClick={() => setPanel(null)}>Continue shopping</button>
+                <p>Thank you, {currentUser?.name}. Your Diosbrillo order has been saved to your account.</p>
+                {panel.order && <p className="account__order-number">Order {panel.order.id.slice(0, 8).toUpperCase()}</p>}
+                <button className="panel__action" onClick={() => setPanel({ type: "account" })}>View my orders</button>
+                <button className="account__switch" onClick={() => setPanel(null)}>Continue shopping</button>
               </>
             )}
             {panel.type === "bag" && (

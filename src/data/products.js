@@ -230,4 +230,52 @@ export const products = [
     description: "A bright aromatic blend designed for a refreshing daily fragrance ritual.",
     ingredients: "rosemary, sweet orange, and cedarwood", for: "A fresh scent ritual",
   },
+  {
+    id: 28, name: "Rosehip Lip Balm 15ml", section: "Lip", category: "lip", shape: "jar",
+    rating: 5, reviews: 12, price: 699, award: false,
+    description: "A softening daily balm that helps keep lips comfortable and nourished.",
+    ingredients: "rosehip, shea butter, and calendula", for: "Dry lips",
+  },
+  {
+    id: 29, name: "Tinted Botanical Lip Oil 8ml", section: "Lip", category: "lip", shape: "roller",
+    rating: 5, reviews: 9, price: 899, award: false,
+    description: "A lightweight, sheer oil that adds a natural-looking gloss.",
+    ingredients: "jojoba, vitamin E, and rose", for: "Everyday lip care",
+  },
+  {
+    id: 30, name: "Gentle Oat Cream Cleanser 100ml", section: "Skin", category: "cleansers", shape: "tube",
+    rating: 5, reviews: 14, price: 1199, award: false,
+    description: "A gentle rinse-off cleanser that leaves skin feeling soft and comfortable.",
+    ingredients: "oat, aloe, and calendula", for: "Sensitive skin",
+  },
+  {
+    id: 31, name: "Daily Barrier Cream 50ml", section: "Skin", category: "moisturisers", shape: "jar",
+    rating: 5, reviews: 11, price: 1599, award: false,
+    description: "A nourishing daily cream to support a supple, moisturised skin feel.",
+    ingredients: "shea butter, ceramides, and squalane", for: "Dry or sensitive skin",
+  },
+  {
+    id: 32, name: "Green Tea Clarifying Mask 75ml", section: "Skin", category: "masks", shape: "jar",
+    rating: 4, reviews: 7, price: 1399, award: false,
+    description: "A creamy rinse-off mask for a fresh, balanced-feeling complexion.",
+    ingredients: "green tea, kaolin, and aloe", for: "Combination skin",
+  },
+  {
+    id: 33, name: "Daily Dew Face Serum 30ml", section: "Skin", category: "serums", shape: "dropper",
+    rating: 5, reviews: 10, price: 1899, award: false,
+    description: "A lightweight hydrating serum that layers easily into a daily routine.",
+    ingredients: "hyaluronic acid, rose water, and vitamin B5", for: "Dehydrated skin",
+  },
+  {
+    id: 34, name: "Scalp Comfort Hair Serum 30ml", section: "Hair", category: "hair", shape: "dropper",
+    rating: 5, reviews: 8, price: 1499, award: false,
+    description: "A light leave-in serum for a comfortable-feeling, refreshed scalp.",
+    ingredients: "jojoba, rosemary, and aloe", for: "Dry scalp",
+  },
+  {
+    id: 35, name: "Botanical Shine Hair Mist 100ml", section: "Hair", category: "hair", shape: "spray",
+    rating: 4, reviews: 6, price: 1299, award: false,
+    description: "A fine conditioning mist that gives hair a soft, healthy-looking sheen.",
+    ingredients: "argan, green tea, and lavender", for: "Dull or dry hair",
+  },
 ];

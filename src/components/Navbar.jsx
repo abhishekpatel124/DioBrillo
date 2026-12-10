@@ -10,7 +10,7 @@ const links = [
   { label: "Hair Care", section: "Hair", path: "/hair" },
 ];
 
-export default function Navbar({ bagCount, activeSection, onSectionChange, onSearch, onAccount, onBag }) {
+export default function Navbar({ bagCount, activeSection, onSectionChange, onSearch, onAccount, onBag, onAdmin }) {
   const navigate = (event, section, path) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
     event.preventDefault();
@@ -40,6 +40,7 @@ export default function Navbar({ bagCount, activeSection, onSectionChange, onSea
       </ul>
 
       <div className="nav__actions">
+        <button className="nav__admin" type="button" onClick={onAdmin}>Admin login</button>
         <button aria-label="Search" onClick={onSearch}><SearchIcon /></button>
         <button aria-label="Account" onClick={onAccount}><UserIcon /></button>
         <button aria-label={`Bag, ${bagCount} items`} className="nav__bag" onClick={onBag}>

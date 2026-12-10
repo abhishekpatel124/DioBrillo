@@ -42,6 +42,7 @@ h1, h2, p { margin: 0; }
   width: min(420px, 92vw);
   height: 100%;
   padding: 48px 32px;
+  overflow-y: auto;
   background: var(--paper);
   box-shadow: -12px 0 30px rgba(22, 19, 15, 0.08);
 }
@@ -74,6 +75,43 @@ h1, h2, p { margin: 0; }
   background: var(--ink);
   color: #fff;
 }
+.panel__action:disabled { cursor: wait; opacity: 0.6; }
+.account-form { display: grid; gap: 15px; margin-top: 22px; }
+.account-form label { display: grid; gap: 7px; font-size: 12px; }
+.account-form input {
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+}
+.account-form small { color: var(--muted); font-size: 10px; }
+.account-form .panel__action { width: 100%; margin-top: 4px; }
+.account__error { margin-top: 12px; color: #a23028 !important; font-size: 12px; }
+.account__welcome { margin-bottom: 24px; }
+.account__switch {
+  display: block;
+  margin: 18px auto 0;
+  color: var(--muted);
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.orders { margin-top: 28px; }
+.orders h3 {
+  margin-bottom: 14px;
+  font-family: var(--serif);
+  font-size: 24px;
+  font-weight: 500;
+}
+.orders__list { display: grid; gap: 12px; }
+.orders__item { padding: 14px 0; border-top: 1px solid var(--line); }
+.orders__heading { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; }
+.orders__item > small { display: block; margin-top: 6px; color: var(--muted); font-size: 10px; }
+.orders__item ul { margin-top: 10px; color: var(--muted); font-size: 11px; line-height: 1.7; }
+.account__order-number { margin-top: 16px; font-size: 12px; font-weight: 600; }
 .panel__detail { margin-top: 12px; }
 .panel__result { margin-top: 16px; }
 .cart__items {

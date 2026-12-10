@@ -45,7 +45,7 @@ function AdminBrandHeader({ onBack, onLogout, logoutDisabled }) {
 
 export default function Admin({ products, storageError, onProductAdded, onProductRemoved, onBack }) {
   const [authStatus, setAuthStatus] = useState("checking");
-  const [loginUsername, setLoginUsername] = useState("Dev Tyagi");
+  const [loginUsername, setLoginUsername] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
   const [authError, setAuthError] = useState("");
   const [authBusy, setAuthBusy] = useState(false);
